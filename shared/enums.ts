@@ -1,0 +1,70 @@
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  USER = 'USER',
+  GUEST = 'GUEST',
+}
+
+export enum DeviceType {
+  DESKTOP = 'DESKTOP',
+  LAPTOP = 'LAPTOP',
+  MOBILE = 'MOBILE',
+  TABLET = 'TABLET',
+  OTHER = 'OTHER',
+}
+
+export enum DeviceStatus {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}
+
+export enum FileScope {
+  PRIVATE = 'PRIVATE',
+  PUBLIC = 'PUBLIC',
+}
+
+export enum FileCategory {
+  DOCUMENTS = 'DOCUMENTS',
+  IMAGES = 'IMAGES',
+  VIDEOS = 'VIDEOS',
+  AUDIO = 'AUDIO',
+  SOFTWARE = 'SOFTWARE',
+  ARCHIVES = 'ARCHIVES',
+  OTHER = 'OTHER',
+}
+
+export enum TransferMode {
+  DIRECT_P2P = 'DIRECT_P2P',
+  LAN_RELAY = 'LAN_RELAY',
+  NEGOTIATING = 'NEGOTIATING',
+}
+
+export enum TransferStatus {
+  PENDING = 'PENDING',
+  ACCEPTED = 'ACCEPTED',
+  TRANSFERRING = 'TRANSFERRING',
+  PAUSED = 'PAUSED',
+  VERIFYING = 'VERIFYING',
+  COMPLETED = 'COMPLETED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+  FAILED = 'FAILED',
+  EXPIRED = 'EXPIRED',
+}
+
+export enum RecipientStatus {
+  PENDING = 'PENDING',
+  ACCEPTED = 'ACCEPTED',
+  REJECTED = 'REJECTED',
+  TRANSFERRING = 'TRANSFERRING',
+  PAUSED = 'PAUSED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  FAILED = 'FAILED',
+}
+
+export enum QuotaScope {
+  PRIVATE = 'PRIVATE',
+  PUBLIC = 'PUBLIC',
+  GLOBAL = 'GLOBAL',
+}
+
