@@ -1,0 +1,586 @@
+<div class="space-y-5">
+  <section
+    class="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-5 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/40 sm:p-6"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        Direct mode &middot; No PC needed
+      </span>
+      <a
+        routerLink="/inbox"
+        class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
+      >
+        Inbox
+        @if (inbox.items().length > 0) {
+          <span
+            class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[10px] font-semibold text-white"
+          >
+            {{ inbox.items().length }}
+          </span>
+        }
+      </a>
+    </div>
+
+    <h1 class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+      Share files phone to phone
+    </h1>
+    <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      No PC, no account, no internet. Both phones just need to be on the same Wi-Fi or one phone's
+      hotspot.
+    </p>
+
+    @if (!secureContext()) {
+      <p
+        class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+      >
+        Open LocalShare from its HTTPS web address. Camera QR scanning and offline install need a
+        secure connection.
+      </p>
+    }
+    @if (!webRtcSupported()) {
+      <p
+        class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+      >
+        This browser does not support WebRTC direct connections. Use a current version of Safari or
+        Chrome.
+      </p>
+    }
+  </section>
+
+  @if (error()) {
+    <div
+      class="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+      role="alert"
+    >
+      <p class="leading-relaxed">{{ error() }}</p>
+      <button
+        type="button"
+        (click)="clearError()"
+        class="shrink-0 font-medium underline underline-offset-2 cursor-pointer"
+      >
+        Dismiss
+      </button>
+    </div>
+  }
+  @if (notice()) {
+    <div
+      class="flex items-start justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200"
+      role="status"
+    >
+      <p class="leading-relaxed">{{ notice() }}</p>
+      <button
+        type="button"
+        (click)="clearNotice()"
+        class="shrink-0 font-medium underline underline-offset-2 cursor-pointer"
+      >
+        Dismiss
+      </button>
+    </div>
+  }
+
+  @if (flow() === 'idle') {
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label
+        class="group relative flex min-h-36 cursor-pointer flex-col items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 text-left transition-all hover:border-sky-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700"
+      >
+        <span
+          class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-300"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 16V4" />
+            <path d="m7 9 5-5 5 5" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-base font-semibold text-slate-900 dark:text-white">Send a file</span>
+          <span class="mt-1 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            Pick a file, show a QR code, then scan the receiver's answer code.
+          </span>
+        </span>
+        <input type="file" class="sr-only" (change)="onFilePicked($event)" />
+      </label>
+
+      <button
+        type="button"
+        (click)="scanOffer()"
+        class="group flex min-h-36 cursor-pointer flex-col items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 text-left transition-all hover:border-emerald-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700"
+      >
+        <span
+          class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+            <rect x="8" y="8" width="8" height="8" rx="1" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-base font-semibold text-slate-900 dark:text-white">Receive a file</span>
+          <span class="mt-1 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            Scan the sender's code, show your answer code, then accept the file.
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        Same network, no internet
+      </h2>
+      <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Turn on a hotspot on one phone and join it with the other, or connect both phones to the
+        same Wi-Fi router. Android and router hotspots usually work best. iPhone Personal Hotspot
+        can block phone-to-phone connections; if the connection fails, switch to an Android hotspot
+        or a Wi-Fi router.
+      </p>
+    </section>
+  } @else if (flow() === 'send') {
+    @if (progress()?.phase === 'completed') {
+      <section
+        class="rounded-3xl border border-emerald-200 bg-white p-6 text-center dark:border-emerald-900/60 dark:bg-slate-900"
+      >
+        <div
+          class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
+        >
+          <svg
+            class="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m5 12 4 4L19 6" />
+          </svg>
+        </div>
+        <h2 class="mt-4 text-lg font-semibold text-slate-900 dark:text-white">File sent</h2>
+        <p class="mt-1 truncate text-sm font-medium text-slate-700 dark:text-slate-200">
+          {{ sendSession()?.file?.name }}
+        </p>
+        <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          Verified by the receiving phone. You can close this screen now.
+        </p>
+        <button
+          type="button"
+          (click)="done()"
+          class="mt-5 min-h-12 w-full rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:opacity-90 dark:bg-white dark:text-slate-900 cursor-pointer"
+        >
+          Done
+        </button>
+      </section>
+    } @else if (sendSession(); as session) {
+      <section
+        class="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              Sending
+            </p>
+            <h2 class="mt-1 truncate text-base font-semibold text-slate-900 dark:text-white">
+              {{ session.file.name }}
+            </h2>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              {{ formatSize(session.file.size) }} &middot; Direct phone to phone
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="cancelActive()"
+            class="min-h-10 shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+
+        @if (progress()?.phase === 'waiting-answer') {
+          <div
+            class="flex flex-col items-center gap-3 rounded-2xl bg-slate-50 p-4 text-center dark:bg-slate-950/60"
+          >
+            <div class="text-sm font-semibold text-slate-900 dark:text-white">
+              Step 1 &middot; Show this code to the receiver
+            </div>
+            <p class="max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              On the other phone, tap <strong>Receive a file</strong> and scan this code.
+            </p>
+            <app-direct-qr [value]="session.qrText" label="Transfer offer QR code" />
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Keep this screen open. The code expires in about 10 minutes.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="scanAnswer()"
+            class="min-h-12 w-full rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:opacity-90 dark:bg-white dark:text-slate-900 cursor-pointer"
+          >
+            Scan receiver's answer code
+          </button>
+        } @else {
+          <div class="space-y-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-950/60">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">
+                {{ phaseLabel(progress()?.phase) }}
+              </span>
+              @if (progress()?.phase === 'transferring') {
+                <span class="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
+                  {{ progress()?.percent }}%
+                </span>
+              }
+            </div>
+            @if (progress()?.phase === 'transferring') {
+              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div
+                  class="h-full rounded-full bg-sky-500 transition-all duration-300"
+                  [style.width.%]="progress()?.percent ?? 0"
+                ></div>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>
+                  {{ formatSize(progress()?.loadedBytes ?? 0) }} /
+                  {{ formatSize(progress()?.totalBytes ?? session.file.size) }}
+                </span>
+                <span>
+                  {{ formatRate(progress()?.speedBytesPerSec ?? 0) }}
+                  @if (progress()?.etaSeconds !== null) {
+                    &middot; ETA {{ formatEta(progress()?.etaSeconds ?? null) }}
+                  }
+                </span>
+              </div>
+            } @else {
+              <div class="flex items-center gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-sky-500"></span>
+                <span>{{ progress()?.detailMessage ?? 'Working...' }}</span>
+              </div>
+            }
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Keep both screens on until the transfer finishes.
+            </p>
+          </div>
+        }
+      </section>
+    } @else {
+      <section
+        class="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">
+              {{ phaseLabel(progress()?.phase) }}
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              {{ progress()?.detailMessage ?? 'Reading the file and computing its checksum on this phone...' }}
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="cancelActive()"
+            class="min-h-10 shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div
+            class="h-full rounded-full bg-sky-500 transition-all duration-300"
+            [style.width.%]="progress()?.percent ?? 0"
+          ></div>
+        </div>
+        @if (progress(); as snapshot) {
+          <p class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+            {{ formatSize(snapshot.loadedBytes) }} / {{ formatSize(snapshot.totalBytes) }}
+          </p>
+        }
+      </section>
+    }
+  } @else {
+    @if (receivedItem(); as item) {
+      <section
+        class="rounded-3xl border border-emerald-200 bg-white p-6 text-center dark:border-emerald-900/60 dark:bg-slate-900"
+      >
+        <div
+          class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
+        >
+          <svg
+            class="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m5 12 4 4L19 6" />
+          </svg>
+        </div>
+        <h2 class="mt-4 text-lg font-semibold text-slate-900 dark:text-white">File received</h2>
+        <p class="mt-1 truncate text-sm font-medium text-slate-700 dark:text-slate-200">
+          {{ item.fileName }}
+        </p>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {{ formatSize(item.sizeBytes) }}
+          @if (item.senderName) {
+            &middot; from {{ item.senderName }}
+          }
+          &middot; Verified
+        </p>
+        <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          Saved in your Inbox on this phone. Save or share it to keep a copy in Files or another
+          app.
+        </p>
+        <div class="mt-5 grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            (click)="shareReceived()"
+            [disabled]="inbox.busyId() === item.id"
+            class="min-h-12 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 dark:bg-white dark:text-slate-900 cursor-pointer"
+          >
+            Share / Save to Files
+          </button>
+          <button
+            type="button"
+            (click)="saveReceived()"
+            [disabled]="inbox.busyId() === item.id"
+            class="min-h-12 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            Download
+          </button>
+        </div>
+        @if (inbox.notice()) {
+          <p class="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            {{ inbox.notice() }}
+          </p>
+        }
+        @if (inbox.error()) {
+          <p class="mt-3 text-xs leading-relaxed text-rose-600 dark:text-rose-400">
+            {{ inbox.error() }}
+          </p>
+        }
+        <button
+          type="button"
+          (click)="done()"
+          class="mt-3 min-h-11 w-full rounded-xl px-4 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+        >
+          Done
+        </button>
+      </section>
+    } @else if (receiveSession(); as session) {
+      <section
+        class="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p
+              class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400"
+            >
+              Receiving
+            </p>
+            <h2 class="mt-1 truncate text-base font-semibold text-slate-900 dark:text-white">
+              @if (pendingOffer(); as offer) {
+                {{ offer.fileName }}
+              } @else {
+                From {{ session.senderName ?? 'nearby phone' }}
+              }
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="cancelActive()"
+            class="min-h-10 shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+
+        @if (pendingOffer(); as offer) {
+          <div
+            class="space-y-4 rounded-2xl border border-sky-200 bg-sky-50/60 p-4 dark:border-sky-900/60 dark:bg-sky-950/30"
+          >
+            <div class="flex items-start gap-3">
+              <span
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-600 dark:bg-sky-950 dark:text-sky-300"
+              >
+                <svg
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 4v12" />
+                  <path d="m7 11 5 5 5-5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                  Incoming file
+                </p>
+                <h3 class="mt-1 break-words text-base font-semibold text-slate-900 dark:text-white">
+                  {{ offer.fileName }}
+                </h3>
+                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  {{ formatSize(offer.sizeBytes) }} &middot; from
+                  {{ session.senderName ?? 'Nearby phone' }}
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="rounded-xl bg-white/80 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:bg-slate-900/60 dark:text-slate-300"
+            >
+              Received files stay in this app's Inbox on this phone until you save, share, or delete
+              them.
+              @if (freeSpaceText(); as free) {
+                <span class="mt-1 block">Available browser storage: {{ free }}</span>
+              }
+              @if (!hasEnoughSpace()) {
+                <span class="mt-1 block font-medium text-rose-600 dark:text-rose-400">
+                  Not enough free storage for this file. Free up space or decline.
+                </span>
+              }
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                (click)="resolveAccept(true)"
+                [disabled]="!hasEnoughSpace()"
+                class="min-h-12 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40 dark:bg-white dark:text-slate-900 cursor-pointer"
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                (click)="resolveAccept(false)"
+                class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Decline
+              </button>
+            </div>
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Keep both screens on while the file transfers.
+            </p>
+          </div>
+        } @else if (
+          progress()?.phase === 'connecting' ||
+          progress()?.phase === 'transferring' ||
+          progress()?.phase === 'verifying'
+        ) {
+          <div class="space-y-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-950/60">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">
+                {{ phaseLabel(progress()?.phase) }}
+              </span>
+              @if (progress()?.phase === 'transferring') {
+                <span class="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
+                  {{ progress()?.percent }}%
+                </span>
+              }
+            </div>
+            @if (progress()?.phase === 'transferring') {
+              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div
+                  class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  [style.width.%]="progress()?.percent ?? 0"
+                ></div>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>
+                  {{ formatSize(progress()?.loadedBytes ?? 0) }} /
+                  {{ formatSize(progress()?.totalBytes ?? 0) }}
+                </span>
+                <span>
+                  {{ formatRate(progress()?.speedBytesPerSec ?? 0) }}
+                  @if (progress()?.etaSeconds !== null) {
+                    &middot; ETA {{ formatEta(progress()?.etaSeconds ?? null) }}
+                  }
+                </span>
+              </div>
+            } @else {
+              <div class="flex items-center gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500"></span>
+                <span>{{ progress()?.detailMessage ?? 'Working...' }}</span>
+              </div>
+            }
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Keep both screens on until the transfer finishes.
+            </p>
+          </div>
+        } @else {
+          <div
+            class="flex flex-col items-center gap-3 rounded-2xl bg-slate-50 p-4 text-center dark:bg-slate-950/60"
+          >
+            <div class="text-sm font-semibold text-slate-900 dark:text-white">
+              Step 2 &middot; Show this code to the sender
+            </div>
+            <p class="max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              On the sending phone, tap <strong>Scan receiver's answer code</strong> and scan this
+              code.
+            </p>
+            <app-direct-qr [value]="session.qrText" label="Transfer answer QR code" />
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Waiting for the sender to scan this code and connect...
+            </p>
+          </div>
+        }
+      </section>
+    } @else {
+      <section
+        class="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">
+              Preparing your answer code
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Creating a secure direct connection on this phone...
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="cancelActive()"
+            class="min-h-10 shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+          <span>This only takes a moment.</span>
+        </div>
+      </section>
+    }
+  }
+</div>
+
+@if (scanner()) {
+  <app-direct-qr-scanner (scanned)="onScanned($event)" (cancelled)="onScannerCancelled()" />
+}

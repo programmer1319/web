@@ -1,0 +1,216 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Settings</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+      Phone-to-phone sharing, app install, and device controls.
+    </p>
+  </div>
+
+  @if (notice()) {
+    <div
+      class="flex items-start justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200"
+      role="status"
+    >
+      <p class="leading-relaxed">{{ notice() }}</p>
+      <button
+        type="button"
+        (click)="notice.set(null)"
+        class="shrink-0 font-medium underline underline-offset-2 cursor-pointer"
+      >
+        Dismiss
+      </button>
+    </div>
+  }
+
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white">This phone</h2>
+    </div>
+    <div class="space-y-3 px-4 py-4">
+      <label for="direct-device-name" class="block text-xs font-medium text-slate-600 dark:text-slate-300">
+        Device name shown to the other phone
+      </label>
+      <div class="flex gap-2">
+        <input
+          id="direct-device-name"
+          type="text"
+          maxlength="48"
+          [value]="nameDraft()"
+          (input)="onNameInput($event)"
+          class="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+        />
+        <button
+          type="button"
+          (click)="saveName()"
+          [disabled]="nameDraft().trim() === deviceService.deviceName()"
+          class="min-h-11 shrink-0 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40 dark:bg-white dark:text-slate-900 cursor-pointer"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Install as an app</h2>
+    </div>
+    <div class="space-y-2 px-4 py-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+      @if (standalone()) {
+        <p class="font-medium text-emerald-700 dark:text-emerald-300">
+          LocalShare is installed and running as a standalone app on this phone.
+        </p>
+      } @else if (platform() === 'ios') {
+        <p>
+          <strong>iPhone / iPad:</strong> open this page in Safari, tap <strong>Share</strong>, then
+          choose <strong>Add to Home Screen</strong>.
+        </p>
+      } @else if (platform() === 'android') {
+        <p>
+          <strong>Android:</strong> open this page in Chrome, tap the browser menu, then choose
+          <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+        </p>
+      } @else {
+        <p>
+          Open this page in Chrome or Safari on your phone and choose
+          <strong>Install app</strong> or <strong>Add to Home Screen</strong>.
+        </p>
+      }
+      <p>
+        After installing, open LocalShare once while connected so the app is fully cached. After
+        that, sending and receiving files needs no internet and no PC.
+      </p>
+    </div>
+  </section>
+
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Sharing mode</h2>
+    </div>
+    <div class="space-y-3 px-4 py-4">
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          (click)="switchMode('direct')"
+          [attr.aria-pressed]="runtimeMode.isDirect()"
+          class="min-h-12 rounded-xl border px-3 text-sm font-medium cursor-pointer"
+          [class]="
+            runtimeMode.isDirect()
+              ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
+              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+          "
+        >
+          Direct (no PC)
+        </button>
+        <button
+          type="button"
+          (click)="switchMode('hosted')"
+          [attr.aria-pressed]="runtimeMode.isHosted()"
+          class="min-h-12 rounded-xl border px-3 text-sm font-medium cursor-pointer"
+          [class]="
+            runtimeMode.isHosted()
+              ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
+              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+          "
+        >
+          PC hosted (optional)
+        </button>
+      </div>
+      <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        Direct mode is the default and needs no server. PC hosted mode is only for users who still
+        run the optional LocalShare server on a computer.
+      </p>
+    </div>
+  </section>
+
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Appearance</h2>
+    </div>
+    <div class="grid grid-cols-3 gap-2 p-3">
+      @for (option of themeOptions; track option.value) {
+        <button
+          type="button"
+          (click)="setTheme(option.value)"
+          [attr.aria-pressed]="themeService.mode() === option.value"
+          class="min-h-11 rounded-xl border px-3 text-sm font-medium transition-colors cursor-pointer"
+          [class]="themeOptionClass(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Capabilities on this phone</h2>
+    </div>
+    <div class="divide-y divide-slate-100 dark:divide-slate-800">
+      @for (capability of capabilities; track capability.label) {
+        <div class="flex items-start gap-3 px-4 py-3">
+          <span
+            class="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+            [class.bg-emerald-500]="capability.ok"
+            [class.bg-amber-500]="!capability.ok"
+          ></span>
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-slate-900 dark:text-white">{{ capability.label }}</div>
+            <p class="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              {{ capability.detail }}
+            </p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section
+    class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Storage and Inbox</h2>
+    </div>
+    <div class="space-y-3 px-4 py-4">
+      @if (storageSummary()) {
+        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{{ storageSummary() }}</p>
+      }
+      <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        Received files are kept only on this phone until you save, share, or delete them. Nothing is
+        uploaded to a cloud service.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <a
+          routerLink="/inbox"
+          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          Open Inbox ({{ inbox.items().length }})
+        </a>
+        <button
+          type="button"
+          (click)="clearInbox()"
+          [disabled]="inbox.items().length === 0 || inbox.busyId() === '*'"
+          class="inline-flex min-h-11 items-center justify-center rounded-xl border border-rose-200 px-4 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-40 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/40 cursor-pointer"
+        >
+          Clear Inbox
+        </button>
+      </div>
+      @if (inbox.notice()) {
+        <p class="text-xs leading-relaxed text-emerald-700 dark:text-emerald-300">{{ inbox.notice() }}</p>
+      }
+      @if (inbox.error()) {
+        <p class="text-xs leading-relaxed text-rose-700 dark:text-rose-300">{{ inbox.error() }}</p>
+      }
+    </div>
+  </section>
+</div>

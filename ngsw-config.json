@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app-shell",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/favicon.ico",
+          "/index.html",
+          "/manifest.webmanifest",
+          "/icons/**"
+        ]
+      }
+    },
+    {
+      "name": "app-code",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/*.js", "/*.css"]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "api-health",
+      "urls": ["/api/v1/health"],
+      "cacheConfig": {
+        "maxSize": 5,
+        "maxAge": "1m",
+        "timeout": "5s",
+        "strategy": "freshness"
+      }
+    }
+  ],
+  "navigationUrls": ["/**", "!/api/**", "!/realtime/**"]
+}

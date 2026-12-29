@@ -1,0 +1,17 @@
+{
+  "/api": {
+    "target": "http://127.0.0.1:4201",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/socket.io": {
+    "target": "http://127.0.0.1:4201",
+    "secure": false,
+    "ws": true
+  },
+  "/realtime": {
+    "target": "http://127.0.0.1:4201",
+    "secure": false,
+    "ws": true
+  }
+}
