@@ -10,7 +10,8 @@ import {
 import jsQR from 'jsqr';
 
 const SCAN_INTERVAL_MS = 160;
-const MAX_SCAN_DIMENSION = 720;
+const MAX_CROP_DIMENSION = 960;
+const MAX_FULL_FRAME_DIMENSION = 720;
 
 @Component({
   selector: 'app-direct-qr-scanner',
@@ -76,6 +77,7 @@ export class DirectQrScannerComponent implements AfterViewInit, OnDestroy {
   private stream: MediaStream | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private readonly canvas = document.createElement('canvas');
+  private frameCounter = 0;
   private finished = false;
 
   ngAfterViewInit(): void {
@@ -124,6 +126,7 @@ export class DirectQrScannerComponent implements AfterViewInit, OnDestroy {
       }
       video.srcObject = stream;
       video.muted = true;
+      video.playsInline = true;
       await video.play();
       this.scanning.set(true);
       this.timer = setInterval(() => this.scanFrame(), SCAN_INTERVAL_MS);
@@ -146,9 +149,55 @@ export class DirectQrScannerComponent implements AfterViewInit, OnDestroy {
     if (!video || video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) {
       return;
     }
-    const scale = Math.min(1, MAX_SCAN_DIMENSION / Math.max(video.videoWidth, video.videoHeight));
+    this.frameCounter += 1;
+    const image =
+      this.frameCounter % 2 === 1
+        ? this.captureCenterSquare(video)
+        : this.captureFullFrame(video);
+    if (!image) {
+      return;
+    }
+    const result = jsQR(image.data, image.width, image.height, {
+      inversionAttempts: 'dontInvert',
+    });
+    if (!result?.data) {
+      return;
+    }
+    this.finished = true;
+    this.stopCamera();
+    this.scanned.emit(result.data);
+  }
+
+  private captureCenterSquare(video: HTMLVideoElement): ImageData | null {
+    const side = Math.min(video.videoWidth, video.videoHeight);
+    const scale = Math.min(1, MAX_CROP_DIMENSION / side);
+    const size = Math.max(1, Math.round(side * scale));
+    const context = this.prepareCanvas(size, size);
+    if (!context) {
+      return null;
+    }
+    const sx = Math.floor((video.videoWidth - side) / 2);
+    const sy = Math.floor((video.videoHeight - side) / 2);
+    context.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+    return context.getImageData(0, 0, size, size);
+  }
+
+  private captureFullFrame(video: HTMLVideoElement): ImageData | null {
+    const scale = Math.min(
+      1,
+      MAX_FULL_FRAME_DIMENSION / Math.max(video.videoWidth, video.videoHeight),
+    );
     const width = Math.max(1, Math.round(video.videoWidth * scale));
     const height = Math.max(1, Math.round(video.videoHeight * scale));
+    const context = this.prepareCanvas(width, height);
+    if (!context) {
+      return null;
+    }
+    context.drawImage(video, 0, 0, width, height);
+    return context.getImageData(0, 0, width, height);
+  }
+
+  private prepareCanvas(width: number, height: number): CanvasRenderingContext2D | null {
     if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
       this.canvas.height = height;
@@ -156,18 +205,12 @@ export class DirectQrScannerComponent implements AfterViewInit, OnDestroy {
     const context = this.canvas.getContext('2d', { willReadFrequently: true });
     if (!context) {
       this.error.set('This browser cannot read camera frames for QR scanning.');
+      this.finished = true;
       this.stopCamera();
-      return;
+      return null;
     }
-    context.drawImage(video, 0, 0, width, height);
-    const image = context.getImageData(0, 0, width, height);
-    const result = jsQR(image.data, image.width, image.height, { inversionAttempts: 'attemptBoth' });
-    if (!result?.data) {
-      return;
-    }
-    this.finished = true;
-    this.stopCamera();
-    this.scanned.emit(result.data);
+    context.imageSmoothingEnabled = true;
+    return context;
   }
 
   private stopCamera(): void {
